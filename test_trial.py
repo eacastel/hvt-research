@@ -33,6 +33,27 @@ class TrialTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "already identifies"):
             apply(db, review, "check", "lunch", "reviewer", "uncertain", "Overwrite attempt.")
 
+    def test_reserved_meal_challenge_after_issuance(self):
+        db = self.db
+        prepare_case(db, "dinner")
+        receipt = apply(db, mint, "dinner")
+        apply(db, transfer, "thanks", "River", "Cook", 1)
+        apply(db, propose, "pending", "River", "A second delivery.")
+        apply(db, review, "open", "pending", "reviewer", "uncertain", "Checking.")
+        self.assertEqual(show(db)["challenges"], [])
+
+        apply(db, review, "check", "dinner", "reviewer", "uncertain", "Was a meal reserved?")
+        apply(db, review, "held", "dinner", "reviewer", "unsupported", "A serving was reserved.")
+        state = show(db)
+        self.assertEqual([r["reference"] for r in state["challenges"]], ["held"])
+        self.assertEqual(state["balances"], {"River": 0, "Cook": 1})
+        self.assertEqual(apply(db, mint, "dinner"), receipt)
+
+        apply(db, review, "extra", "dinner", "reviewer", "supported",
+              "The reserved portion fed another diner who would have missed dinner.")
+        self.assertEqual(show(db)["challenges"], [])
+        self.assertEqual(show(db)["trial_supply"], 1)
+
     def test_transfers_caps_and_fairness(self):
         db = self.db
         for i in range(CAP + 1):

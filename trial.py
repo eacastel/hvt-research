@@ -140,10 +140,21 @@ def transfer(db, reference, sender, recipient, amount):
 
 def show(db):
     accounts = balances(db)
+    # A later review can challenge the evidence without changing a receipt.
+    reviews = rows(db, "SELECT * FROM reviews ORDER BY seq")
+    entries = rows(db, "SELECT * FROM entries ORDER BY seq")
+    latest = {(r["outcome"], r["role"]): r for r in reviews}
+    challenged = []
+    for entry in entries:
+        if entry["sender"] is not None:
+            continue
+        for role in ROLES:
+            current = latest[entry["outcome"], role]
+            if current["verdict"] != "supported":
+                challenged.append(current)
     return {"rule": RULE, "trial_cap": CAP, "trial_supply": sum(accounts.values()),
             "balances": accounts, "cases": rows(db, "SELECT * FROM cases ORDER BY outcome"),
-            "reviews": rows(db, "SELECT * FROM reviews ORDER BY seq"),
-            "entries": rows(db, "SELECT * FROM entries ORDER BY seq")}
+            "reviews": reviews, "entries": entries, "challenges": challenged}
 
 
 def main():

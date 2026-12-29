@@ -30,6 +30,13 @@ python3 trial.py transfer repair-01 River Repairer 1
 python3 trial.py show
 ```
 
+The `show` report lists **challenges** to previously issued awards. Each row is
+the latest uncertain or unsupported review for one role on an awarded case.
+For example, if the cook reports that a meal was already reserved, check
+whether anyone else ate who would otherwise have missed dinner. A later
+supported review clears that role’s flag. The full review history, original
+receipt and balances stay intact. Two flagged roles can refer to one award.
+
 The example uses a fictional case, an experimental rate of one unit per additional meal, and a cap of ten units. A new researcher can reproduce it with a separate SQLite file using `--ledger PATH` before the command. Local copies have independent balances. HVT community accounts and their ledger are operated separately on the project website.
 
 [Published formulas, source data and the first experiment](https://humanvaluetoken.org/research/v1)
